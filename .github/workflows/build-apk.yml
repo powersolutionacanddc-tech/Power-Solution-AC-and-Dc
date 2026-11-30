@@ -12,6 +12,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout project
         uses: actions/checkout@v4
@@ -30,12 +31,35 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Extract project ZIP if needed
+        run: |
+          if ! find . -type f -path '*/app/build.gradle.kts' | grep -q .; then
+            ZIP=$(find . -maxdepth 2 -type f -name 'POWER_SOLUTIONS_AC_DC_SECURE_BACKEND_v4.6.0.zip' -print -quit)
+            if [ -z "$ZIP" ]; then
+              echo "ERROR: Android project files and v4.6.0 ZIP were not found."
+              exit 1
+            fi
+            mkdir -p _project_extract
+            unzip -oq "$ZIP" -d _project_extract
+          fi
+
+      - name: Find Android project folder
+        run: |
+          PROJECT_FILE=$(find . -type f -path '*/app/build.gradle.kts' -print -quit)
+          if [ -z "$PROJECT_FILE" ]; then
+            echo "ERROR: app/build.gradle.kts was not found."
+            exit 1
+          fi
+          PROJECT_DIR="${PROJECT_FILE%/app/build.gradle.kts}"
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Android project found at: $PROJECT_DIR"
+
       - name: Build debug APK
-        run: gradle -p source/PowerSolutionsAndroid assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: POWER-SOLUTIONS-AC-DC-v4.6.0
-          path: source/PowerSolutionsAndroid/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
