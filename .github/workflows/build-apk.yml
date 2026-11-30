@@ -1,5 +1,5 @@
 
-name: Build POWER SOLUTIONS AC & DC APK
+name: Build POWER SOLUTIONS AC & DC APK v4.5.0
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   build:
-    name: Build Android APK
+    name: Build Android APK v4.5.0
     runs-on: ubuntu-latest
 
     steps:
@@ -22,12 +22,12 @@ jobs:
       - name: Check uploaded project ZIP
         run: |
           ls -lh
-          test -f POWER_SOLUTIONS_AC_DC_PHOTOS_EDITABLE_PRICES_v4.4.0.zip
+          test -f POWER_SOLUTIONS_AC_DC_GALLERY_PORTFOLIO_v4.5.0.zip
 
       - name: Extract Android project
         run: |
           mkdir -p source
-          unzip -q POWER_SOLUTIONS_AC_DC_PHOTOS_EDITABLE_PRICES_v4.4.0.zip -d source
+          unzip -q POWER_SOLUTIONS_AC_DC_GALLERY_PORTFOLIO_v4.5.0.zip -d source
           test -f source/PowerSolutionsAndroid/app/build.gradle.kts
 
       - name: Set up Java 17
@@ -44,13 +44,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build POWER SOLUTIONS AC & DC APK
+      - name: Build POWER SOLUTIONS AC & DC v4.5.0
         run: |
           gradle -p source/PowerSolutionsAndroid assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: POWER-SOLUTIONS-AC-DC-APK-v4.4.0
+          name: POWER-SOLUTIONS-AC-DC-v4.5.0
           path: source/PowerSolutionsAndroid/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
